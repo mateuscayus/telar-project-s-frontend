@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prototipo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8777", "--directory", "prototype/build/web"],
+      "port": 8777
+    },
+    {
+      "name": "catalogo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8778", "--directory", "catalog/build/web"],
+      "port": 8778
+    }
+  ]
+}

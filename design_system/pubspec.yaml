@@ -1,0 +1,19 @@
+name: design_system
+description: "Design system del proyecto. Vacío por ahora: solo un tema neutro provisional."
+publish_to: 'none'
+version: 0.0.1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

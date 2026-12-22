@@ -1,0 +1,16 @@
+# Sistema y editores
+.DS_Store
+*.swp
+*.iml
+.idea/
+
+# Dart y Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+.pub/
+build/
+coverage/
+
+# Claude Code: solo lo local
+.claude/.cc-writes/
+.claude/settings.local.json
