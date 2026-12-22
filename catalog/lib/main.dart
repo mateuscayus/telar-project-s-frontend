@@ -15,8 +15,7 @@ class Catalogo extends StatelessWidget {
     addons: [
       MaterialThemeAddon(
         themes: [
-          WidgetbookTheme(name: 'Claro', data: TemaProvisional.claro()),
-          WidgetbookTheme(name: 'Oscuro', data: TemaProvisional.oscuro()),
+          WidgetbookTheme(name: 'Provisional', data: TemaProvisional.crear()),
         ],
       ),
       ViewportAddon(viewports),

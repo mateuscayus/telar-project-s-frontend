@@ -19,6 +19,7 @@ Frontend de Telar en Flutter. Cómo está armado y cómo se corre: `README.md`.
   excepción es `package:dev_panel/sistema.dart`. Una prueba lo controla.
 - `dev_panel/` no lleva nada propio de Telar. Lo del proyecto va en
   `prototype/lib/dev/secciones.dart`.
+- Hay un solo modo visual, el claro. No se construye modo oscuro.
 - Los datos de ejemplo viven en un solo lugar y no se repiten por pantalla.
 - Una dependencia nueva se consulta antes de agregarla.
 - Un componente se entrega completo: código, prueba, catálogo, ficha y línea en
@@ -28,7 +29,7 @@ Frontend de Telar en Flutter. Cómo está armado y cómo se corre: `README.md`.
 
 1. `./tool/verificar.sh` pasa.
 2. Se vio en el prototipo en el equipo más chico y en el más grande, en
-   vertical y horizontal, en claro y oscuro, y con texto al 200 %.
+   vertical y horizontal, y con texto al 200 %.
 3. Tiene sus estados: cargando, vacío, error y sin conexión, si aplican.
 4. Contraste de 4.5:1 en textos y 3:1 en íconos y bordes, y áreas táctiles de
    48 como mínimo.

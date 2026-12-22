@@ -138,20 +138,22 @@ class Panel extends StatelessWidget {
         titulo: 'Dispositivo',
         children: [
           if (!conMarco) const Nota('Sin marco se usa la pantalla real.'),
-          for (final grupo in GrupoDeDispositivos.values)
-            Opciones(
-              etiqueta: grupo.nombre,
+          for (final grupo in GrupoDeDispositivos.values) ...[
+            Nota(grupo.nombre),
+            Cuadricula(
               columnas: 2,
-              habilitado: conMarco,
-              opciones: _de(
-                {
-                  for (final d in dispositivos.where((d) => d.grupo == grupo))
-                    d: '${d.nombre}\n${_medida(d)}',
-                },
-                equipo,
-                (d) => a.copyWith(dispositivo: d),
-              ),
+              children: [
+                for (final d in dispositivos.where((d) => d.grupo == grupo))
+                  BotonDeDispositivo(
+                    d,
+                    elegido: d == equipo,
+                    alTocar: conMarco
+                        ? () => alCambiar(a.copyWith(dispositivo: d))
+                        : null,
+                  ),
+              ],
             ),
+          ],
           if (equipo.estimado)
             const Nota('Medidas estimadas, por confirmar en un equipo real.'),
         ],
@@ -238,24 +240,11 @@ class Panel extends StatelessWidget {
     ];
   }
 
-  static String _medida(Dispositivo d) {
-    final p = d.pantallas.values.first.vertical;
-    return '${p.ancho.round()} × ${p.alto.round()}';
-  }
-
   List<Widget> _cuenta() => [
     ..._delProyecto(PestanaDelPanel.cuenta),
     SeccionVisual(
       titulo: 'Sistema',
       children: [
-        Opciones(
-          etiqueta: 'Modo',
-          opciones: _de(
-            const {false: 'Claro', true: 'Oscuro'},
-            ajustes.oscuro,
-            (o) => ajustes.copyWith(oscuro: o),
-          ),
-        ),
         Opciones(
           etiqueta: 'Tamaño del texto',
           opciones: _de(

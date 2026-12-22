@@ -43,13 +43,11 @@ void main() {
         'd': 'galaxy-z-fold-8-ultra',
         'postura': 'abierto',
         'giro': 'horizontal',
-        'modo': 'oscuro',
         'texto': '200',
         'marco': 'no',
         'entrada': 'mouse',
       });
       expect(a.pantalla.tamano, const Size(835, 752));
-      expect(a.oscuro, isTrue);
       expect(a.texto, 2);
       expect(a.marco, isFalse);
       expect(a.entrada, Entrada.mouse);

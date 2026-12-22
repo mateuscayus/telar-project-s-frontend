@@ -10,7 +10,6 @@ class MarcoDeDispositivo extends StatelessWidget {
     super.key,
     required this.dispositivo,
     required this.pantalla,
-    required this.oscuro,
     required this.barra,
     required this.mostrarAreas,
     required this.child,
@@ -19,7 +18,6 @@ class MarcoDeDispositivo extends StatelessWidget {
 
   final Dispositivo dispositivo;
   final Pantalla pantalla;
-  final bool oscuro;
   final BarraAndroid barra;
   final bool mostrarAreas;
   final Widget child;
@@ -51,7 +49,6 @@ class MarcoDeDispositivo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cuerpo = _cuerpo(dispositivo, pantalla);
-    final tinta = oscuro ? Colors.white : Colors.black;
     return SizedBox.fromSize(
       size: tamano(dispositivo, pantalla),
       child: DecoratedBox(
@@ -76,7 +73,7 @@ class MarcoDeDispositivo extends StatelessWidget {
                       Positioned(left: 0, right: 0, bottom: 0, child: teclado!),
                     Positioned.fill(
                       child: IgnorePointer(
-                        child: ExcludeSemantics(child: _sistema(tinta)),
+                        child: ExcludeSemantics(child: _sistema()),
                       ),
                     ),
                   ],
@@ -103,10 +100,10 @@ class MarcoDeDispositivo extends StatelessWidget {
     ),
   );
 
-  Widget _sistema(Color tinta) => Stack(
+  Widget _sistema() => Stack(
     children: [
       if (mostrarAreas) ..._areas(),
-      if (pantalla.areas.top > 0) _barraDeEstado(tinta),
+      if (pantalla.areas.top > 0) _barraDeEstado(),
       if (pantalla.isla) _isla(),
       if (pantalla.camara case final c?)
         Positioned(
@@ -116,7 +113,7 @@ class MarcoDeDispositivo extends StatelessWidget {
         ),
       if (pantalla.pliegue case final eje?)
         Positioned.fill(child: CustomPaint(painter: _LineaDePliegue(eje))),
-      ..._inicio(tinta),
+      ..._inicio(),
     ],
   );
 
@@ -155,7 +152,7 @@ class MarcoDeDispositivo extends StatelessWidget {
     ];
   }
 
-  Widget _barraDeEstado(Color tinta) {
+  Widget _barraDeEstado() {
     // Con la cámara en la esquina, los íconos le dejan lugar.
     final c = pantalla.camara;
     final aLaDerecha = c != null && c.dx > pantalla.ancho - 80;
@@ -170,7 +167,7 @@ class MarcoDeDispositivo extends StatelessWidget {
             '9:41',
             textScaler: TextScaler.noScaling,
             style: TextStyle(
-              color: tinta,
+              color: Colors.black,
               fontSize: 15,
               fontWeight: FontWeight.w600,
               decoration: TextDecoration.none,
@@ -182,7 +179,7 @@ class MarcoDeDispositivo extends StatelessWidget {
             Icons.wifi,
             Icons.battery_full,
           ])
-            Icon(i, size: 16, color: tinta),
+            Icon(i, size: 16, color: Colors.black),
         ],
       ),
     );
@@ -205,7 +202,7 @@ class MarcoDeDispositivo extends StatelessWidget {
     );
   }
 
-  List<Widget> _inicio(Color tinta) {
+  List<Widget> _inicio() {
     if (dispositivo.botonInicio) return const [];
     final android = dispositivo.plataforma == Plataforma.android;
     if (android && barra == BarraAndroid.botones) {
@@ -215,7 +212,7 @@ class MarcoDeDispositivo extends StatelessWidget {
           Icons.circle_outlined,
           Icons.crop_square,
         ])
-          Icon(i, size: 18, color: tinta),
+          Icon(i, size: 18, color: Colors.black),
       ];
       const grosor = Dispositivo.altoBarraDeBotones;
       return [
@@ -253,7 +250,7 @@ class MarcoDeDispositivo extends StatelessWidget {
             width: android ? 108 : (pantalla.ancho >= 600 ? 240 : 140),
             height: android ? 4 : 5,
             decoration: BoxDecoration(
-              color: tinta,
+              color: Colors.black,
               borderRadius: BorderRadius.circular(3),
             ),
           ),

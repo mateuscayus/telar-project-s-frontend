@@ -1,4 +1,5 @@
 import 'package:dev_panel/dev_panel.dart';
+import 'package:dev_panel/src/piezas.dart';
 import 'package:dev_panel/src/teclado.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,7 +76,7 @@ void main() {
     }
   });
 
-  testWidgets('el panel cambia equipo, modo y texto sin cerrar la pantalla', (
+  testWidgets('el panel cambia equipo y texto sin cerrar la pantalla', (
     t,
   ) async {
     ventana(t, const Size(1280, 800));
@@ -91,16 +92,28 @@ void main() {
 
     await t.tap(find.text('Cuenta'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Oscuro'));
-    await t.pumpAndSettle();
     await t.tap(find.text('200 %'));
     await t.pumpAndSettle();
-    expect(entorno.oscuro, isTrue);
     expect(medio.textScaler.scale(10), 20);
     expect(find.text('segunda'), findsOneWidget);
     await t.tap(find.byIcon(Icons.close));
     await t.pumpAndSettle();
     expect(find.text('Permisos'), findsNothing);
+  });
+
+  testWidgets('cada equipo lleva el logo de su sistema', (t) async {
+    ventana(t, const Size(1280, 800));
+    await t.pumpWidget(mesa({'panel': 'equipo'}));
+    await t.pump();
+    for (final d in dispositivos) {
+      final boton = find.widgetWithText(BotonDeDispositivo, d.nombre);
+      final logo = d.plataforma == Plataforma.ios ? Icons.apple : Icons.android;
+      expect(
+        find.descendant(of: boton, matching: find.byIcon(logo)),
+        findsOneWidget,
+        reason: d.id,
+      );
+    }
   });
 
   testWidgets('cada pantalla muestra solo sus controles', (t) async {

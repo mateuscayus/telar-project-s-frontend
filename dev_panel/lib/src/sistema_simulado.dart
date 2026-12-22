@@ -15,9 +15,8 @@ class SistemaSimulado implements Sistema {
 
   final String nombreDeLaApp;
 
-  /// La mesa los actualiza con cada cambio de equipo o de modo.
+  /// La mesa la actualiza con cada cambio de equipo.
   Plataforma plataforma = Plataforma.ios;
-  bool oscuro = false;
 
   final Map<Permiso, ValueNotifier<RespuestaDePermiso>> permisos = {
     for (final p in Permiso.values)
@@ -44,7 +43,6 @@ class SistemaSimulado implements Sistema {
   /// Colores propios: las ventanas del sistema no usan el tema de la app.
   Widget _conTema(Widget child) => Theme(
     data: ThemeData(
-      brightness: oscuro ? Brightness.dark : Brightness.light,
       colorSchemeSeed: Colors.blueGrey,
       platform: plataforma.target,
     ),
@@ -67,9 +65,7 @@ class SistemaSimulado implements Sistema {
             context: context,
             builder: (c) => _conTema(
               CupertinoTheme(
-                data: CupertinoThemeData(
-                  brightness: oscuro ? Brightness.dark : Brightness.light,
-                ),
+                data: const CupertinoThemeData(brightness: Brightness.light),
                 child: CupertinoAlertDialog(
                   title: Text(titulo),
                   actions: [

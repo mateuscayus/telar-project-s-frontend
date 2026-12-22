@@ -25,7 +25,6 @@ class Ajustes {
     this.giro = Giro.vertical,
     this.barra = BarraAndroid.gestos,
     this.entrada = Entrada.tactil,
-    this.oscuro = false,
     this.texto = 1,
     this.marco,
     this.zoom = Zoom.ajustar,
@@ -50,7 +49,6 @@ class Ajustes {
           ? BarraAndroid.botones
           : BarraAndroid.gestos,
       entrada: url['entrada'] == 'mouse' ? Entrada.mouse : Entrada.tactil,
-      oscuro: url['modo'] == 'oscuro',
       texto: switch (url['texto']) {
         '130' => 1.3,
         '200' => 2,
@@ -71,7 +69,6 @@ class Ajustes {
   final Giro giro;
   final BarraAndroid barra;
   final Entrada entrada;
-  final bool oscuro;
 
   /// Escala del texto del sistema: 1, 1.3 o 2.
   final double texto;
@@ -89,7 +86,6 @@ class Ajustes {
     Giro? giro,
     BarraAndroid? barra,
     Entrada? entrada,
-    bool? oscuro,
     double? texto,
     bool? marco,
     Zoom? zoom,
@@ -105,7 +101,6 @@ class Ajustes {
       giro: giro ?? this.giro,
       barra: barra ?? this.barra,
       entrada: entrada ?? this.entrada,
-      oscuro: oscuro ?? this.oscuro,
       texto: texto ?? this.texto,
       marco: marco ?? this.marco,
       zoom: zoom ?? this.zoom,

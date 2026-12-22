@@ -45,7 +45,7 @@ Se abre con la burbuja de abajo a la derecha, que se puede arrastrar.
 
 - **Equipo:** dispositivo, posición, pliegue, barra de Android, entrada, marco,
   zoom y áreas seguras.
-- **Cuenta:** datos de ejemplo, modo claro u oscuro, tamaño del texto y
+- **Cuenta:** datos de ejemplo, tamaño del texto y
   permisos del teléfono.
 - **Pantalla:** los estados de la pantalla que está abierta.
 
@@ -54,7 +54,7 @@ En un teléfono la app abre sin marco, a pantalla completa.
 ### Abrir una vista exacta
 
 Todo se puede fijar en la dirección, por ejemplo
-`?d=galaxy-s26&modo=oscuro&texto=200&carga=error`.
+`?d=galaxy-s26&texto=200&carga=error`.
 
 | Parámetro | Valores |
 | --- | --- |
@@ -63,7 +63,6 @@ Todo se puede fijar en la dirección, por ejemplo
 | `giro` | `vertical`, `horizontal` |
 | `barra` | `gestos`, `botones` |
 | `entrada` | `tactil`, `mouse` |
-| `modo` | `claro`, `oscuro` |
 | `texto` | `100`, `130`, `200` |
 | `marco` | `si`, `no` |
 | `zoom` | `ajustar`, `100` |

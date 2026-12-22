@@ -5,14 +5,9 @@ import 'package:flutter/material.dart';
 /// No es una decisión de diseño: se reemplaza entero cuando existan los
 /// tokens del proyecto.
 abstract final class TemaProvisional {
-  static ThemeData claro() => _crear(Brightness.light);
-
-  static ThemeData oscuro() => _crear(Brightness.dark);
-
-  static ThemeData _crear(Brightness brillo) => ThemeData(
+  static ThemeData crear() => ThemeData(
     colorScheme: ColorScheme.fromSeed(
       seedColor: Colors.grey,
-      brightness: brillo,
       dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
     ),
   );

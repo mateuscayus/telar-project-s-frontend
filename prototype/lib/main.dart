@@ -26,7 +26,6 @@ class Prototipo extends StatelessWidget {
     secciones: secciones,
     app: (context, entorno) => App(
       plataforma: entorno.plataforma,
-      oscuro: entorno.oscuro,
       arrastrarConMouse: entorno.arrastrarConMouse,
       sistema: entorno.sistema,
       observadores: entorno.observadores,

@@ -9,13 +9,11 @@ class TecladoSimulado extends StatelessWidget {
     super.key,
     required this.pantalla,
     required this.plataforma,
-    required this.oscuro,
     required this.numerico,
   });
 
   final Pantalla pantalla;
   final Plataforma plataforma;
-  final bool oscuro;
   final bool numerico;
 
   /// Alto total, con el área segura de abajo.
@@ -30,9 +28,6 @@ class TecladoSimulado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ios = plataforma == Plataforma.ios;
-    final fondo = oscuro ? const Color(0xFF2B2B2D) : const Color(0xFFD5D7DC);
-    final tecla = oscuro ? const Color(0xFF5A5A5D) : Colors.white;
-    final tinta = oscuro ? Colors.white : Colors.black;
 
     Widget boton(String t, {int flex = 1}) => Expanded(
       flex: flex,
@@ -40,14 +35,17 @@ class TecladoSimulado extends StatelessWidget {
         margin: const EdgeInsets.all(3),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: t == ' ' && numerico ? null : tecla,
+          color: t == ' ' && numerico ? null : Colors.white,
           borderRadius: BorderRadius.circular(ios ? 5 : 8),
         ),
         child: Text(
           t,
           maxLines: 1,
           textScaler: TextScaler.noScaling,
-          style: TextStyle(color: tinta, fontSize: t.length > 1 ? 14 : 20),
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: t.length > 1 ? 14 : 20,
+          ),
         ),
       ),
     );
@@ -57,7 +55,7 @@ class TecladoSimulado extends StatelessWidget {
       child: ExcludeSemantics(
         child: AbsorbPointer(
           child: Material(
-            color: fondo,
+            color: const Color(0xFFD5D7DC),
             child: SizedBox(
               height: altoPara(pantalla),
               child: Padding(

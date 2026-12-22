@@ -24,14 +24,12 @@ import 'teclado.dart';
 class Entorno {
   const Entorno({
     required this.plataforma,
-    required this.oscuro,
     required this.arrastrarConMouse,
     required this.sistema,
     required this.observadores,
   });
 
   final TargetPlatform plataforma;
-  final bool oscuro;
   final bool arrastrarConMouse;
   final Sistema sistema;
 
@@ -239,9 +237,7 @@ class _MesaState extends State<_Mesa> {
   }
 
   Widget _app(Plataforma plataforma) {
-    _sistema
-      ..plataforma = plataforma
-      ..oscuro = _ajustes.oscuro;
+    _sistema.plataforma = plataforma;
     return KeyedSubtree(
       key: _llaveDeLaApp,
       child: Builder(
@@ -249,7 +245,6 @@ class _MesaState extends State<_Mesa> {
           context,
           Entorno(
             plataforma: plataforma.target,
-            oscuro: _ajustes.oscuro,
             arrastrarConMouse: _ajustes.entrada == Entrada.tactil,
             sistema: _sistema,
             observadores: [_observador],
@@ -258,9 +253,6 @@ class _MesaState extends State<_Mesa> {
       ),
     );
   }
-
-  Brightness get _brillo =>
-      _ajustes.oscuro ? Brightness.dark : Brightness.light;
 
   /// Sin marco: tamaño, áreas seguras y teclado reales de la ventana.
   Widget _sinMarco(MediaQueryData real) {
@@ -271,7 +263,7 @@ class _MesaState extends State<_Mesa> {
     };
     return MediaQuery(
       data: real.copyWith(
-        platformBrightness: _brillo,
+        platformBrightness: Brightness.light,
         // En 100 % queda el texto que tenga configurado el teléfono.
         textScaler: _ajustes.texto == 1
             ? real.textScaler
@@ -289,14 +281,12 @@ class _MesaState extends State<_Mesa> {
     final equipo = MarcoDeDispositivo(
       dispositivo: a.dispositivo,
       pantalla: p,
-      oscuro: a.oscuro,
       barra: a.barra,
       mostrarAreas: a.areas,
       teclado: conTeclado
           ? TecladoSimulado(
               pantalla: p,
               plataforma: a.dispositivo.plataforma,
-              oscuro: a.oscuro,
               numerico: _numerico,
             )
           : null,
@@ -310,7 +300,7 @@ class _MesaState extends State<_Mesa> {
             viewPadding: p.areas,
             padding: conTeclado ? p.areas.copyWith(bottom: 0) : p.areas,
             viewInsets: EdgeInsets.only(bottom: teclado),
-            platformBrightness: _brillo,
+            platformBrightness: Brightness.light,
             textScaler: TextScaler.linear(a.texto),
             displayFeatures: [if (p.pliegue case final eje?) _pliegue(p, eje)],
           ),
@@ -430,7 +420,6 @@ class _MesaState extends State<_Mesa> {
     return [
       conMarco ? _ajustes.dispositivo.nombre : 'Sin marco',
       '${t.width.round()} × ${t.height.round()}',
-      _ajustes.oscuro ? 'Oscuro' : 'Claro',
     ].join(' · ');
   }
 }

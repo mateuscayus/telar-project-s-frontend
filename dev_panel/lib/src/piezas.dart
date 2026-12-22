@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'dispositivos.dart';
+
 /// Aspecto del panel. Es una herramienta de revisión: a propósito no usa el
 /// design system del proyecto, para que nunca se confunda con la app.
 abstract final class AspectoDelPanel {
@@ -60,64 +62,129 @@ class Nota extends StatelessWidget {
   );
 }
 
-/// Opciones en una fila (o varias, si no entran), con su etiqueta arriba.
+/// Opciones con su etiqueta arriba: hasta tres en una fila; más, de a dos.
 class Opciones extends StatelessWidget {
   const Opciones({
     super.key,
     this.etiqueta,
     required this.opciones,
     this.habilitado = true,
-    this.columnas,
   });
 
   final String? etiqueta;
   final List<Opcion> opciones;
   final bool habilitado;
 
-  /// Por defecto, todas en una fila hasta tres; más, de a dos.
-  final int? columnas;
-
   @override
   Widget build(BuildContext context) {
-    final porFila = columnas ?? (opciones.length <= 3 ? opciones.length : 2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: [
         if (etiqueta != null) Nota(etiqueta!),
-        for (var i = 0; i < opciones.length; i += porFila)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [
-                for (var j = i; j < i + porFila; j++)
-                  Expanded(
-                    child: j < opciones.length
-                        ? BotonDelPanel(
-                            opciones[j].nombre,
-                            elegido: opciones[j].elegida,
-                            alTocar: habilitado ? opciones[j].elegir : null,
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-              ],
-            ),
-          ),
+        Cuadricula(
+          columnas: opciones.length <= 3 ? opciones.length : 2,
+          children: [
+            for (final o in opciones)
+              BotonDelPanel(
+                elegido: o.elegida,
+                alTocar: habilitado ? o.elegir : null,
+                child: Center(
+                  child: Text(o.nombre, textAlign: TextAlign.center),
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
 }
 
-class BotonDelPanel extends StatelessWidget {
-  const BotonDelPanel(
-    this.texto, {
+/// Filas de [columnas] piezas del mismo ancho, y del mismo alto en cada fila.
+class Cuadricula extends StatelessWidget {
+  const Cuadricula({super.key, required this.columnas, required this.children});
+
+  final int columnas;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 6,
+    children: [
+      for (var i = 0; i < children.length; i += columnas)
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 6,
+            children: [
+              for (var j = i; j < i + columnas; j++)
+                Expanded(
+                  child: j < children.length
+                      ? children[j]
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
+/// Un equipo de la lista: el logo de su sistema, el nombre y la medida.
+class BotonDeDispositivo extends StatelessWidget {
+  const BotonDeDispositivo(
+    this.dispositivo, {
     super.key,
-    this.elegido = false,
+    required this.elegido,
     required this.alTocar,
   });
 
-  final String texto;
+  final Dispositivo dispositivo;
+  final bool elegido;
+  final VoidCallback? alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = dispositivo.pantallas.values.first.vertical;
+    return BotonDelPanel(
+      elegido: elegido,
+      alTocar: alTocar,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            switch (dispositivo.plataforma) {
+              Plataforma.ios => Icons.apple,
+              Plataforma.android => Icons.android,
+            },
+            size: 20,
+            color: AspectoDelPanel.texto,
+            semanticLabel: dispositivo.plataforma.nombre,
+          ),
+          const SizedBox(height: 8),
+          Text(dispositivo.nombre),
+          Text(
+            '${p.ancho.round()} × ${p.alto.round()}',
+            style: TextStyle(
+              fontSize: 12,
+              color: elegido ? null : AspectoDelPanel.suave,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class BotonDelPanel extends StatelessWidget {
+  const BotonDelPanel({
+    super.key,
+    this.elegido = false,
+    required this.alTocar,
+    required this.child,
+  });
+
+  final Widget child;
   final bool elegido;
 
   /// Null: apagado.
@@ -140,15 +207,12 @@ class BotonDelPanel extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 40),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Center(
-                child: Text(
-                  texto,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AspectoDelPanel.texto,
-                    fontSize: 13,
-                  ),
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(
+                  color: AspectoDelPanel.texto,
+                  fontSize: 13,
                 ),
+                child: child,
               ),
             ),
           ),

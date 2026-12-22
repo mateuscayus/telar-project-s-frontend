@@ -37,18 +37,15 @@ void main() {
   ) async {
     for (final d in ['galaxy-s26', 'iphone-se-3', 'ipad-pro-13']) {
       for (final giro in Giro.values) {
-        for (final modo in ['claro', 'oscuro']) {
-          for (final carga in Carga.values) {
-            await abrir(t, {
-              'd': d,
-              'giro': giro.name,
-              'modo': modo,
-              'texto': '200',
-              'textos': 'largos',
-              'carga': carga.name,
-            });
-            expect(t.takeException(), isNull, reason: '$d $giro $carga');
-          }
+        for (final carga in Carga.values) {
+          await abrir(t, {
+            'd': d,
+            'giro': giro.name,
+            'texto': '200',
+            'textos': 'largos',
+            'carga': carga.name,
+          });
+          expect(t.takeException(), isNull, reason: '$d $giro $carga');
         }
       }
     }
