@@ -1,0 +1,24 @@
+name: catalog
+description: "Catálogo del design system: cada componente aislado."
+publish_to: 'none'
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  widgetbook: ^3.25.0
+  design_system:
+    path: ../design_system
+  dev_panel:
+    path: ../dev_panel
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

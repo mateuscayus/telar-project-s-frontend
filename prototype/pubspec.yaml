@@ -1,0 +1,23 @@
+name: prototype
+description: "Prototipo navegable del proyecto, dentro de la mesa de revisión."
+publish_to: 'none'
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  design_system:
+    path: ../design_system
+  dev_panel:
+    path: ../dev_panel
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
