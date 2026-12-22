@@ -12,3 +12,4 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Logo de Apple o de Android en cada dispositivo del panel.
 - Simulaciones del teléfono: teclado, permisos, cámara, archivos, compartir y
   navegador.
+- Publicación automática del prototipo en GitHub Pages.

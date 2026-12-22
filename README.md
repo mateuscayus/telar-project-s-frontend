@@ -39,6 +39,14 @@ Formato, análisis y pruebas de todo el repo:
 ./tool/verificar.sh
 ```
 
+## Cómo se publica
+
+Cada cambio que llega a `main` se verifica, se compila y se publica solo en
+GitHub Pages (`.github/workflows/publicar.yml`). En un PR solo se verifica.
+
+Una sola vez hay que activarlo en GitHub: Settings › Pages › Source › GitHub
+Actions.
+
 ## El dev panel
 
 Se abre con la burbuja de abajo a la derecha, que se puede arrastrar.
