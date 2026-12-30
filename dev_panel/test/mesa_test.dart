@@ -2,6 +2,7 @@ import 'package:dev_panel/dev_panel.dart';
 import 'package:dev_panel/src/piezas.dart';
 import 'package:dev_panel/src/teclado.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -11,11 +12,13 @@ void main() {
   Widget mesa([
     Map<String, String> url = const {},
     List<SeccionDePanel> secciones = const [],
+    double? giraDesde,
   ]) => MesaRevision(
     key: UniqueKey(),
     titulo: 'Prueba',
     url: url,
     secciones: secciones,
+    giraDesde: giraDesde,
     app: (_, e) {
       entorno = e;
       return MaterialApp(
@@ -101,6 +104,33 @@ void main() {
     expect(find.text('Permisos'), findsNothing);
   });
 
+  testWidgets('con giraDesde, los teléfonos quedan en vertical', (t) async {
+    ventana(t, const Size(1280, 800));
+    for (final (d, postura, gira) in [
+      ('iphone-17', 'fija', false),
+      ('galaxy-z-fold-8-ultra', 'cerrado', false),
+      ('galaxy-z-fold-8-ultra', 'abierto', true),
+      ('iphone-duo', 'abierto', true),
+      ('ipad-mini', 'fija', true),
+    ]) {
+      final url = {'d': d, 'postura': postura};
+      await t.pumpWidget(mesa({...url, 'giro': 'horizontal'}, [], 600));
+      await t.pump();
+      final girado = medio.size;
+      await t.pumpWidget(mesa(url, [], 600));
+      await t.pump();
+      expect(girado != medio.size, gira, reason: '$d $postura');
+    }
+
+    // El panel tampoco deja girarlo.
+    await t.pumpWidget(mesa({'panel': 'equipo'}, [], 600));
+    await t.pump();
+    await t.ensureVisible(find.text('Horizontal'));
+    await t.tap(find.text('Horizontal'), warnIfMissed: false);
+    await t.pumpAndSettle();
+    expect(medio.size, const Size(402, 874));
+  });
+
   testWidgets('cada equipo lleva el logo de su sistema', (t) async {
     ventana(t, const Size(1280, 800));
     await t.pumpWidget(mesa({'panel': 'equipo'}));
@@ -156,15 +186,18 @@ void main() {
     await t.pumpWidget(mesa());
     await t.tap(find.byType(TextField));
     await t.pump(const Duration(milliseconds: 100));
+    // Sube de a poco, y la pantalla se achica con él.
+    await t.pump(const Duration(milliseconds: 140));
+    expect(medio.viewInsets.bottom, inExclusiveRange(20, 273));
     await t.pumpAndSettle();
-    expect(medio.viewInsets.bottom, 294);
+    expect(medio.viewInsets.bottom, 293);
     expect(medio.padding.bottom, 0);
     // El teclado se ve, pegado al borde de abajo del equipo.
-    final tecla = t.getRect(find.text('espacio'));
+    final tecla = t.getRect(find.text('q'));
+    expect(find.text('q').hitTestable(), findsOneWidget);
     final campo = t.getRect(find.byType(TextField));
     expect(tecla.top, greaterThan(campo.bottom));
-    expect(find.text('espacio').hitTestable(), findsNothing);
-    expect(t.getSize(find.byType(TecladoSimulado)), const Size(402, 294));
+    expect(t.getSize(find.byType(TecladoSimulado)), const Size(402, 293));
 
     // Perder y recuperar el foco en el mismo cuadro no lo cierra.
     final foco = FocusManager.instance.primaryFocus!;
@@ -173,7 +206,7 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
     await t.pumpAndSettle();
-    expect(medio.viewInsets.bottom, 294);
+    expect(medio.viewInsets.bottom, 293);
 
     foco.unfocus();
     await t.pump(const Duration(milliseconds: 100));
@@ -185,6 +218,55 @@ void main() {
     await t.pump(const Duration(milliseconds: 100));
     await t.pumpAndSettle();
     expect(medio.viewInsets.bottom, 0);
+  });
+
+  testWidgets('las teclas del teclado simulado escriben en el campo', (
+    t,
+  ) async {
+    ventana(t, const Size(1280, 1000));
+    await t.pumpWidget(mesa());
+    final campo = find.byType(TextField);
+    await t.tap(campo);
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pumpAndSettle();
+    String escrito() =>
+        t.widget<EditableText>(find.byType(EditableText)).controller.text;
+
+    for (final tecla in ['h', 'o', 'l', 'a', '123', '!', 'ABC']) {
+      await t.tap(find.text(tecla));
+      await t.pumpAndSettle();
+    }
+    expect(escrito(), 'hola!');
+    await t.tap(find.byIcon(Icons.backspace_outlined));
+    await t.pumpAndSettle();
+    expect(escrito(), 'hola');
+    expect(find.byType(TecladoSimulado), findsOneWidget);
+
+    // Enter termina, y el teclado se guarda.
+    await t.tap(find.byIcon(Icons.keyboard_return));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pumpAndSettle();
+    expect(find.byType(TecladoSimulado), findsNothing);
+  });
+
+  testWidgets('en Android el teclado es el de Material 3, y escribe', (
+    t,
+  ) async {
+    ventana(t, const Size(1280, 1000));
+    await t.pumpWidget(mesa({'d': 'galaxy-s26'}));
+    await t.tap(find.byType(TextField));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pumpAndSettle();
+    // El alto del kit, con la barra de gestos.
+    expect(medio.viewInsets.bottom, 338);
+    for (final tecla in ['s', 'i', ',', '?123', '1', 'ABC', '.']) {
+      await t.tap(find.text(tecla));
+      await t.pumpAndSettle();
+    }
+    expect(
+      t.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'si,1.',
+    );
   });
 
   testWidgets(
@@ -210,6 +292,56 @@ void main() {
     await t.pumpAndSettle();
     expect(medio.size, const Size(402, 874));
   }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('las barras del equipo toman el color que pide la app', (
+    t,
+  ) async {
+    ventana(t, const Size(1280, 1000));
+    final estilo = ValueNotifier(SystemUiOverlayStyle.dark);
+    await t.pumpWidget(
+      MesaRevision(
+        titulo: 'Prueba',
+        app: (_, _) => ValueListenableBuilder(
+          valueListenable: estilo,
+          builder: (_, valor, _) => AnnotatedRegion(
+            value: valor,
+            child: const ColoredBox(
+              color: Colors.grey,
+              child: SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    Color? reloj() => t.widget<Text>(find.text('9:41')).style!.color;
+    expect(reloj(), Colors.black);
+    estilo.value = SystemUiOverlayStyle.light;
+    await t.pumpAndSettle();
+    expect(reloj(), Colors.white);
+  });
+
+  testWidgets('el reloj va a la izquierda de la isla, o al medio sin ella', (
+    t,
+  ) async {
+    ventana(t, const Size(1280, 1000));
+    for (final (d, corrido) in const [
+      ('iphone-17', true),
+      ('iphone-se-3', false),
+    ]) {
+      await t.pumpWidget(mesa({'d': d}));
+      await t.pumpAndSettle();
+      final reloj = t.getCenter(find.text('9:41')).dx;
+      final medioDeLaPantalla = t.getCenter(find.byType(Scaffold).last).dx;
+      expect(
+        reloj,
+        corrido
+            ? lessThan(medioDeLaPantalla - 100)
+            : moreOrLessEquals(medioDeLaPantalla, epsilon: 1),
+        reason: d,
+      );
+    }
+  });
 
   testWidgets('la burbuja se arrastra y no sale de la ventana', (t) async {
     ventana(t, const Size(1280, 800));

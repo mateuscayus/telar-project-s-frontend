@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'barra_de_estado.dart';
 import 'dispositivos.dart';
 
 /// El cuerpo del equipo con la app adentro. Dibuja lo que pone el sistema:
@@ -14,6 +15,8 @@ class MarcoDeDispositivo extends StatelessWidget {
     required this.mostrarAreas,
     required this.child,
     this.teclado,
+    this.barraClara = false,
+    this.inicioClaro = false,
   });
 
   final Dispositivo dispositivo;
@@ -25,6 +28,10 @@ class MarcoDeDispositivo extends StatelessWidget {
   /// El teclado simulado, si está abierto. Va sobre la app y bajo la barra
   /// de inicio.
   final Widget? teclado;
+
+  /// Con la app oscura, la barra de estado y la de inicio van en blanco.
+  final bool barraClara;
+  final bool inicioClaro;
 
   static const double _bisel = 12;
   static const double _biselConBoton = 84;
@@ -103,7 +110,18 @@ class MarcoDeDispositivo extends StatelessWidget {
   Widget _sistema() => Stack(
     children: [
       if (mostrarAreas) ..._areas(),
-      if (pantalla.areas.top > 0) _barraDeEstado(),
+      if (pantalla.areas.top > 0)
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: pantalla.areas.top,
+          child: BarraDeEstado(
+            dispositivo: dispositivo,
+            pantalla: pantalla,
+            color: barraClara ? Colors.white : Colors.black,
+          ),
+        ),
       if (pantalla.isla) _isla(),
       if (pantalla.camara case final c?)
         Positioned(
@@ -152,51 +170,19 @@ class MarcoDeDispositivo extends StatelessWidget {
     ];
   }
 
-  Widget _barraDeEstado() {
-    // Con la cámara en la esquina, los íconos le dejan lugar.
-    final c = pantalla.camara;
-    final aLaDerecha = c != null && c.dx > pantalla.ancho - 80;
-    return Positioned(
-      left: pantalla.areas.left + 28,
-      right: aLaDerecha ? pantalla.ancho - c.dx + 20 : 28,
-      top: 0,
-      height: pantalla.areas.top,
-      child: Row(
-        children: [
-          Text(
-            '9:41',
-            textScaler: TextScaler.noScaling,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              decoration: TextDecoration.none,
-            ),
-          ),
-          const Spacer(),
-          for (final i in const [
-            Icons.signal_cellular_alt,
-            Icons.wifi,
-            Icons.battery_full,
-          ])
-            Icon(i, size: 16, color: Colors.black),
-        ],
-      ),
-    );
-  }
-
   Widget _isla() {
-    const largo = 122.0;
-    const grosor = 36.0;
+    const largo = 125.0;
+    const grosor = 37.0;
+    const borde = 14.0;
     if (pantalla.ancho < pantalla.alto) {
       return Positioned(
-        top: (pantalla.areas.top - grosor) / 2,
+        top: borde,
         left: (pantalla.ancho - largo) / 2,
         child: const _Negro(ancho: largo, alto: grosor),
       );
     }
     return Positioned(
-      left: (pantalla.areas.left - grosor) / 2,
+      left: borde,
       top: (pantalla.alto - largo) / 2,
       child: const _Negro(ancho: grosor, alto: largo),
     );
@@ -205,6 +191,7 @@ class MarcoDeDispositivo extends StatelessWidget {
   List<Widget> _inicio() {
     if (dispositivo.botonInicio) return const [];
     final android = dispositivo.plataforma == Plataforma.android;
+    final color = inicioClaro ? Colors.white : Colors.black;
     if (android && barra == BarraAndroid.botones) {
       final iconos = [
         for (final i in const [
@@ -212,7 +199,7 @@ class MarcoDeDispositivo extends StatelessWidget {
           Icons.circle_outlined,
           Icons.crop_square,
         ])
-          Icon(i, size: 18, color: Colors.black),
+          Icon(i, size: 18, color: color),
       ];
       const grosor = Dispositivo.altoBarraDeBotones;
       return [
@@ -247,10 +234,10 @@ class MarcoDeDispositivo extends StatelessWidget {
         bottom: 8,
         child: Center(
           child: Container(
-            width: android ? 108 : (pantalla.ancho >= 600 ? 240 : 140),
+            width: android ? 108 : (pantalla.ancho >= 600 ? 240 : 144),
             height: android ? 4 : 5,
             decoration: BoxDecoration(
-              color: Colors.black,
+              color: color,
               borderRadius: BorderRadius.circular(3),
             ),
           ),
