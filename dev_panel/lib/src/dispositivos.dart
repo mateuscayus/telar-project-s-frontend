@@ -122,6 +122,12 @@ class Dispositivo {
     );
   }
 
+  /// Si en esa postura el lado corto llega a [desde], lo que pide la app para
+  /// dejarse girar. Null: gira siempre.
+  bool gira(Postura postura, double? desde) =>
+      desde == null ||
+      pantalla(postura, Giro.vertical).tamano.shortestSide >= desde;
+
   static const double altoBarraDeBotones = 48;
 }
 

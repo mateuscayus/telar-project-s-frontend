@@ -7,24 +7,47 @@ import 'package:flutter/widgets.dart';
 
 /// Permisos que muestra el sistema operativo.
 enum Permiso {
-  camara('Cámara'),
-  microfono('Micrófono'),
-  fotos('Fotos'),
-  notificaciones('Notificaciones');
+  camara('Cámara', 'acceder a la cámara', 'acceda a la cámara'),
+  microfono('Micrófono', 'acceder al micrófono', 'acceda al micrófono'),
+  fotos('Fotos', 'acceder a tus fotos', 'acceda a tus fotos'),
+  notificaciones(
+    'Notificaciones',
+    'enviarte notificaciones',
+    'te envíe notificaciones',
+  );
 
-  const Permiso(this.nombre);
+  const Permiso(this.nombre, this.pedido, this.permitirQue);
   final String nombre;
+
+  /// Lo que la app quiere hacer, como lo dice iOS: «quiere acceder a…».
+  final String pedido;
+
+  /// Lo mismo, como lo pregunta Android: «¿Permitir que acceda a…?».
+  final String permitirQue;
 }
 
 abstract interface class Sistema {
   /// Pide [permiso] y devuelve si quedó concedido. Si ya se respondió antes,
-  /// no vuelve a preguntar, como en un teléfono.
-  Future<bool> pedirPermiso(BuildContext context, Permiso permiso);
+  /// no vuelve a preguntar, como en un teléfono. El [motivo] se lee debajo de
+  /// la pregunta.
+  Future<bool> pedirPermiso(
+    BuildContext context,
+    Permiso permiso, {
+    String? motivo,
+  });
 
   /// Abre el selector de archivos. Vacío si se cancela.
   Future<List<String>> elegirArchivos(
     BuildContext context, {
     bool varios = false,
+  });
+
+  /// Abre las fotos del teléfono, con las [elegidas] ya marcadas. Vacío si se
+  /// cancela.
+  Future<List<String>> elegirFotos(
+    BuildContext context, {
+    bool varias = false,
+    List<String> elegidas = const [],
   });
 
   /// Abre la cámara y devuelve el nombre de la foto. Null si se cancela o no

@@ -1,5 +1,5 @@
 name: design_system
-description: "Design system del proyecto. Vacío por ahora: solo un tema neutro provisional."
+description: "Design system de Telar: tokens, tema, íconos y componentes."
 publish_to: 'none'
 version: 0.0.1
 resolution: workspace
@@ -17,3 +17,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Informe
+      fonts:
+        - asset: lib/fonts/Informe-Regular.ttf
+          weight: 400
+        - asset: lib/fonts/Informe-Bold.ttf
+          weight: 700

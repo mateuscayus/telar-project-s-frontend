@@ -15,6 +15,7 @@ class Panel extends StatelessWidget {
     required this.titulo,
     required this.resumen,
     required this.ajustes,
+    required this.gira,
     required this.conMarco,
     required this.pestana,
     required this.pantallaActual,
@@ -29,6 +30,9 @@ class Panel extends StatelessWidget {
   final String titulo;
   final String resumen;
   final Ajustes ajustes;
+
+  /// Si la app gira en el equipo elegido.
+  final bool gira;
   final bool conMarco;
   final PestanaDelPanel pestana;
   final String? pantallaActual;
@@ -161,8 +165,9 @@ class Panel extends StatelessWidget {
       SeccionVisual(
         titulo: 'Posición',
         children: [
+          if (!gira) const Nota('En este equipo la app solo va en vertical.'),
           Opciones(
-            habilitado: conMarco,
+            habilitado: conMarco && gira,
             opciones: _de(
               const {Giro.vertical: 'Vertical', Giro.horizontal: 'Horizontal'},
               a.giro,
