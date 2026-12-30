@@ -17,3 +17,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Informe
+      fonts:
+        - asset: lib/fonts/Informe-Regular.ttf
+          weight: 400
+        - asset: lib/fonts/Informe-Bold.ttf
+          weight: 700
